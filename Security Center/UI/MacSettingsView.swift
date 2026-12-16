@@ -142,6 +142,9 @@ struct MacCameraSettingsList: View {
                         onDelete: { cameraToDelete = camera }
                     )
                         .contextMenu {
+                            if let url = camera.webURL {
+                                Link("Open in Browser", destination: url)
+                            }
                             Button("Edit…") { onEdit(camera) }
                             Button("Copy Camera") { _ = viewModel.duplicateCamera(camera) }
                             Button("Delete", role: .destructive) { cameraToDelete = camera }
@@ -200,6 +203,7 @@ private struct MacCameraSettingsRow: View {
     let onEdit: () -> Void
     let onCopy: () -> Void
     let onDelete: () -> Void
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         HStack(spacing: 12) {
@@ -224,6 +228,10 @@ private struct MacCameraSettingsRow: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(count: 2, perform: onEdit)
+            CameraRowActionButton(title: "Open in Browser", systemImage: "globe") {
+                if let url = camera.webURL { openURL(url) }
+            }
+            .disabled(camera.webURL == nil)
             CameraRowActionButton(title: "Edit Camera", systemImage: "pencil", action: onEdit)
             CameraRowActionButton(title: "Copy Camera", systemImage: "doc.on.doc", action: onCopy)
             CameraRowActionButton(title: "Delete Camera", systemImage: "trash", role: .destructive, action: onDelete)

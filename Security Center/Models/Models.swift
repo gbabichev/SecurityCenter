@@ -471,6 +471,25 @@ struct CameraConfig: Identifiable, Codable, Hashable {
         )
     }
 
+    /// The camera's own web page. Never includes login details. A stream's port serves
+    /// video rather than web pages, so generic links open the host's default web port.
+    var webURL: URL? {
+        let address: String
+        let scheme: String
+        switch kind {
+        case .reolink:
+            address = host.trimmingCharacters(in: .whitespacesAndNewlines)
+            scheme = useHTTPS ? "https" : "http"
+        case .genericRTSP:
+            address = sanitized.rtspURL?.host ?? ""
+            scheme = "http"
+        }
+        guard !address.isEmpty else { return nil }
+        // A bare IPv6 address needs brackets; "host:port" has a single colon and is kept as is.
+        let needsBrackets = !address.hasPrefix("[") && address.filter { $0 == ":" }.count > 1
+        return URL(string: "\(scheme)://\(needsBrackets ? "[\(address)]" : address)")
+    }
+
     var snapshotURL: URL? {
         guard kind == .reolink else { return nil }
         let scheme = useHTTPS ? "https" : "http"

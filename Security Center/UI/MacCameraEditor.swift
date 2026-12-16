@@ -88,6 +88,7 @@ private struct CameraConnectionFields: View {
     let checkState: CameraEditorState
     let onCheckConnection: () -> Void
     @State private var isPasswordVisible = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         Form {
@@ -143,6 +144,11 @@ private struct CameraConnectionFields: View {
                 Button("Check Connection", systemImage: "network", action: onCheckConnection)
                     .disabled(draft.kind == .reolink ? draft.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty : draft.genericRTSPURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Spacer()
+                Button("Open in Browser", systemImage: "globe") {
+                    if let url = draft.webURL { openURL(url) }
+                }
+                .disabled(draft.webURL == nil)
+                .help("Open the camera’s web page")
                 Button(didCopyLink ? "Copied" : "Copy URL", systemImage: didCopyLink ? "checkmark" : "doc.on.doc", action: onCopyLink)
                     .disabled(draft.kind == .reolink ? draft.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty : draft.genericRTSPURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }

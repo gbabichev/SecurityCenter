@@ -75,6 +75,7 @@
 - macOS camera editors use compact Connection / Picture & Sound / Display pages, a top-right Done button, and a fixed action footer. After saving, the footer also shows Done.
 - macOS Connection contains camera kind, JPG/RTSP feed choice, address/login, and HTTP/HTTPS (JPG only). Picture & Sound contains stream quality, refresh timing, and mute.
 - Connection > Check Connection tests current draft details without saving, including disabled cameras. JPG checks use the selected protocol without probing the opposite one; save validation retains alternate-protocol suggestions. Saving still validates enabled cameras; standalone connection checks do not check for duplicate saved cameras.
+- macOS Open in Browser opens `CameraConfig.webURL` (no login details): from Settings camera rows (globe button and context menu) for saved cameras, and from the editor's Connection page for the current draft, without saving.
 - iOS camera editors use top-right `Done` to close and `Save` to commit.
 - Camera edits stay local until `Save`.
 - On iOS and macOS, camera editing happens in a separate sheet; on macOS it belongs to the Settings window.
