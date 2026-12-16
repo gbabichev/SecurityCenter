@@ -50,6 +50,7 @@
   - reconnect logic lives inside the VLC coordinator
   - `RTSPFrameWatchdog` checks displayed-frame progress every 2 seconds, allowing 30 seconds for initial video and 20 seconds without progress afterward. It runs independently of logging, suspends checks for non-rendering viewers, and resets grace after long sampling gaps. Stall recovery forces a media reopen using existing reconnect backoff.
   - uses a shared `VLCLibrary`, not a separate libVLC instance per tile
+  - on macOS, `SleepFriendlyMediaPlayer` overrides VLCKit's private `delaySleep` so only Keep Screen Awake controls display sleep; recheck when upgrading VLCKit
   - muted RTSP cameras use VLC's `no-audio` media option to skip audio processing. Changing mute recreates the player to apply audio selection; unmuting restores normal audio.
   - audio-processing experiment keeps TCP transport, 1000 ms caching, and video decoder selection unchanged; compare debug logs against the saved baseline.
   - currently prefers stability over minimum latency:

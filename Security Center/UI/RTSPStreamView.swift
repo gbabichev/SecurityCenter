@@ -75,6 +75,17 @@ private enum RTSPVLCConfiguration {
     ]
 }
 
+#if os(macOS)
+/// VLCKit postpones display sleep while playing. Disabling that leaves the decision
+/// to the Keep Screen Awake setting (see ScreenAwakeController).
+private final class SleepFriendlyMediaPlayer: VLCMediaPlayer {
+    // Replaces a private VLCKit method. Recheck when upgrading VLCKit.
+    @objc func delaySleep() {}
+}
+#else
+private typealias SleepFriendlyMediaPlayer = VLCMediaPlayer
+#endif
+
 struct RTSPStreamView: View {
     let url: URL?
     let isMuted: Bool
@@ -223,7 +234,7 @@ private struct VLCPlayerContainer: VLCPlatformViewRepresentable {
 #endif
 
     final class Coordinator: NSObject, VLCMediaPlayerDelegate {
-        private let player = VLCMediaPlayer(library: RTSPVLCConfiguration.sharedLibrary)
+        private let player = SleepFriendlyMediaPlayer(library: RTSPVLCConfiguration.sharedLibrary)
         private let onStatusChange: (SnapshotStatus) -> Void
         private let onPlaybackStateChange: (RTSPPlaybackState) -> Void
         private let onVideoSizeChange: (CGSize) -> Void
