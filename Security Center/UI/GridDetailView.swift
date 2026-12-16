@@ -88,9 +88,12 @@ struct GridDetailView: View {
         .clipped()
 #if os(macOS)
         .overlay {
-            if camera != nil {
+            if let camera {
                 DoubleClickMenuAnchor(
-                    items: selectionMenuItems(for: index, includeClear: true)
+                    items: selectionMenuItems(for: index, includeClear: true),
+                    rightClickItems: camera.isEnabled && camera.feedMode == .rtsp
+                        ? [GridSelectionMenuItem(title: "Reload Stream") { viewModel.reloadStream(for: camera.id) }]
+                        : []
                 )
             }
         }
@@ -109,6 +112,7 @@ struct GridDetailView: View {
     private func gridContent(for camera: CameraConfig, index: Int) -> some View {
         GridCameraContent(
             camera: camera,
+            reloadCount: viewModel.streamReloadCounts[camera.id, default: 0],
             gridPictureStyle: viewModel.gridPictureStyle,
             backgroundColor: viewModel.viewBackgroundStyle.color,
             blurredCameraBackground: viewModel.blurredCameraBackground,
@@ -226,6 +230,7 @@ private struct GridSelectionMenuItem: Identifiable {
 
 private struct GridCameraContent: View {
     let camera: CameraConfig
+    let reloadCount: Int
     let gridPictureStyle: GridPictureStyle
     let backgroundColor: Color?
     let blurredCameraBackground: Bool
@@ -292,6 +297,7 @@ private struct GridCameraContent: View {
                 url: camera.rtspURL,
                 isMuted: camera.isMuted,
                 diagnosticName: camera.displayName,
+                reloadCount: reloadCount,
                 scalingMode: gridPictureStyle == .showWholePicture ? .fit : .stretch,
                 backgroundColor: blurredCameraBackground ? nil : backgroundColor,
                 providesBackdrop: blurredCameraBackground && gridPictureStyle == .showWholePicture,
@@ -385,9 +391,10 @@ private struct GridCameraStartupKey: Hashable {
 #if os(macOS)
 private struct DoubleClickMenuAnchor: NSViewRepresentable {
     let items: [GridSelectionMenuItem]
+    let rightClickItems: [GridSelectionMenuItem]
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(items: items)
+        Coordinator(items: items, rightClickItems: rightClickItems)
     }
 
     func makeNSView(context: Context) -> DoubleClickMenuView {
@@ -398,17 +405,23 @@ private struct DoubleClickMenuAnchor: NSViewRepresentable {
 
     func updateNSView(_ nsView: DoubleClickMenuView, context: Context) {
         context.coordinator.items = items
+        context.coordinator.rightClickItems = rightClickItems
         nsView.coordinator = context.coordinator
     }
 
     final class Coordinator: NSObject {
         var items: [GridSelectionMenuItem]
+        var rightClickItems: [GridSelectionMenuItem]
+        private var shownItems: [GridSelectionMenuItem] = []
 
-        init(items: [GridSelectionMenuItem]) {
+        init(items: [GridSelectionMenuItem], rightClickItems: [GridSelectionMenuItem]) {
             self.items = items
+            self.rightClickItems = rightClickItems
         }
 
-        func showMenu(at point: NSPoint, in view: NSView) {
+        func showMenu(_ items: [GridSelectionMenuItem], at point: NSPoint, in view: NSView) {
+            guard !items.isEmpty else { return }
+            shownItems = items
             let menu = NSMenu()
             for (index, item) in items.enumerated() {
                 let menuItem = NSMenuItem(title: item.title, action: #selector(handleMenuItem(_:)), keyEquivalent: "")
@@ -421,8 +434,8 @@ private struct DoubleClickMenuAnchor: NSViewRepresentable {
 
         @objc
         private func handleMenuItem(_ sender: NSMenuItem) {
-            guard items.indices.contains(sender.tag) else { return }
-            items[sender.tag].action()
+            guard shownItems.indices.contains(sender.tag) else { return }
+            shownItems[sender.tag].action()
         }
     }
 }
@@ -444,10 +457,18 @@ private final class DoubleClickMenuView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2 {
+        if event.modifierFlags.contains(.control) {
+            rightMouseDown(with: event)
+        } else if event.clickCount == 2, let coordinator {
             let point = convert(event.locationInWindow, from: nil)
-            coordinator?.showMenu(at: point, in: self)
+            coordinator.showMenu(coordinator.items, at: point, in: self)
         }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard let coordinator else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        coordinator.showMenu(coordinator.rightClickItems, at: point, in: self)
     }
 }
 #endif

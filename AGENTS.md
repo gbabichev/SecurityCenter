@@ -57,6 +57,7 @@
     - `--rtsp-tcp`
     - `network-caching=1000`
     - `live-caching=1000`
+  - per-media `rtsp-frame-buffer-size=1000000` (VLC starts at 250000, small for 4K keyframes)
 - Availability:
   - sidebar status is driven by `AvailabilityProbe`
   - probing pauses during quiet hours
@@ -80,8 +81,9 @@
 - Camera edits stay local until `Save`.
 - On iOS and macOS, camera editing happens in a separate sheet; on macOS it belongs to the Settings window.
 - On macOS, the gear button and native app-menu Settings… (⌘,) open the same Settings window. There is no separate File > Configuration command.
+- Right-click Reload Stream (RTSP only; sidebar camera and macOS grid tile) replaces that camera's player without saving anything.
 - Sidebar context menus are part of the main workflow now:
-  - cameras: `Edit`, `Delete`
+  - cameras: `Reload Stream`, `Edit`, `Delete`
   - grids: `Edit Grid`, `Delete`
 
 ## Files That Matter Most

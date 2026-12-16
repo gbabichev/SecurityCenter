@@ -138,6 +138,12 @@ struct ContentView: View {
                         .contentShape(Rectangle())
                         .tag(SidebarItem.camera(camera.id))
                         .contextMenu {
+                            if camera.isEnabled && camera.feedMode == .rtsp {
+                                Button("Reload Stream") {
+                                    viewModel.reloadStream(for: camera.id)
+                                }
+                            }
+
                             Button("Edit") {
                                 settingsInitialCameraID = camera.id
                                 settingsStartsAddingCamera = false

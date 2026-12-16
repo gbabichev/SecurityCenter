@@ -89,6 +89,11 @@ final class AppViewModel: ObservableObject {
     @Published var blurredCameraBackground = false {
         didSet { defaults.set(blurredCameraBackground, forKey: StorageKey.blurredCameraBackground) }
     }
+    /// Bumped by Reload Stream to replace one camera's player. Not persisted.
+    @Published private(set) var streamReloadCounts: [UUID: Int] = [:]
+    func reloadStream(for cameraID: UUID) {
+        streamReloadCounts[cameraID, default: 0] += 1
+    }
     @Published var keepsScreenAwake = false {
         didSet {
             defaults.set(keepsScreenAwake, forKey: StorageKey.keepsScreenAwake)

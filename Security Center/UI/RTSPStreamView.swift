@@ -71,7 +71,9 @@ private enum RTSPVLCConfiguration {
     static let mediaOptions = [
         "rtsp-tcp",
         "network-caching=1000",
-        "live-caching=1000"
+        "live-caching=1000",
+        // VLC's 250 KB starting buffer can cut off large 4K keyframes.
+        "rtsp-frame-buffer-size=1000000"
     ]
 }
 
@@ -86,10 +88,16 @@ private final class SleepFriendlyMediaPlayer: VLCMediaPlayer {
 private typealias SleepFriendlyMediaPlayer = VLCMediaPlayer
 #endif
 
+private struct PlayerIdentity: Hashable {
+    let isMuted: Bool
+    let reloadCount: Int
+}
+
 struct RTSPStreamView: View {
     let url: URL?
     let isMuted: Bool
     var diagnosticName = ""
+    var reloadCount = 0
     var scalingMode: RTSPScalingMode = .fit
     var backgroundColor: Color?
     var providesBackdrop = false
@@ -119,8 +127,9 @@ struct RTSPStreamView: View {
                     onPlaybackStateChange: onPlaybackStateChange,
                     onVideoSizeChange: updateVideoAspectRatio
                 )
-                // Audio is selected when media opens. A mute change needs a fresh player.
-                .id(isMuted)
+                // Audio is selected when media opens, so a mute change needs a fresh player.
+                // Reload Stream asks for one too.
+                .id(PlayerIdentity(isMuted: isMuted, reloadCount: reloadCount))
                 .frame(width: baseSize.width, height: baseSize.height)
                 .scaleEffect(x: scale.width, y: scale.height)
             }

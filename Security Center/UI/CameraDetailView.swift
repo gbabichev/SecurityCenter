@@ -89,6 +89,7 @@ struct CameraDetailView: View {
                 url: camera.rtspURL,
                 isMuted: camera.isMuted,
                 diagnosticName: camera.displayName,
+                reloadCount: viewModel.streamReloadCounts[camera.id, default: 0],
                 backgroundColor: viewModel.blurredCameraBackground ? nil : viewModel.viewBackgroundStyle.color,
                 providesBackdrop: viewModel.blurredCameraBackground,
                 onBackdropImageChange: { backdropImage = $0 },
