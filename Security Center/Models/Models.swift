@@ -490,6 +490,21 @@ struct CameraConfig: Identifiable, Codable, Hashable {
         return URL(string: "\(scheme)://\(needsBrackets ? "[\(address)]" : address)")
     }
 
+    /// Login for copying. Generic links carry theirs inside the address.
+    var loginUsername: String {
+        switch kind {
+        case .reolink: return username
+        case .genericRTSP: return URLComponents(string: genericRTSPURL.trimmingCharacters(in: .whitespacesAndNewlines))?.user ?? ""
+        }
+    }
+
+    var loginPassword: String {
+        switch kind {
+        case .reolink: return password
+        case .genericRTSP: return URLComponents(string: genericRTSPURL.trimmingCharacters(in: .whitespacesAndNewlines))?.password ?? ""
+        }
+    }
+
     var snapshotURL: URL? {
         guard kind == .reolink else { return nil }
         let scheme = useHTTPS ? "https" : "http"

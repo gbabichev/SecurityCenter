@@ -228,16 +228,35 @@ private struct MacCameraSettingsRow: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(count: 2, perform: onEdit)
-            CameraRowActionButton(title: "Open in Browser", systemImage: "globe") {
+            Menu {
+                Button("Copy Username", systemImage: "person") { copyToClipboard(camera.loginUsername) }
+                    .disabled(camera.loginUsername.isEmpty)
+                Button("Copy Password", systemImage: "key") { copyToClipboard(camera.loginPassword, isSecret: true) }
+                    .disabled(camera.loginPassword.isEmpty)
+            } label: {
+                Label("Open in Browser", systemImage: "globe")
+                    .labelStyle(.iconOnly)
+                    .frame(width: 20, height: 18)
+            } primaryAction: {
                 if let url = camera.webURL { openURL(url) }
             }
-            .disabled(camera.webURL == nil)
+            .buttonStyle(.bordered)
+            .controlSize(.regular)
+            .help("Open in Browser")
             CameraRowActionButton(title: "Edit Camera", systemImage: "pencil", action: onEdit)
             CameraRowActionButton(title: "Copy Camera", systemImage: "doc.on.doc", action: onCopy)
             CameraRowActionButton(title: "Delete Camera", systemImage: "trash", role: .destructive, action: onDelete)
         }
         .padding(.vertical, 6)
     }
+}
+
+private func copyToClipboard(_ text: String, isSecret: Bool = false) {
+    let pasteboard = NSPasteboard.general
+    pasteboard.clearContents()
+    pasteboard.setString(text, forType: .string)
+    // Asks clipboard history apps not to keep passwords.
+    if isSecret { pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")) }
 }
 
 private struct CameraRowActionButton: View {
