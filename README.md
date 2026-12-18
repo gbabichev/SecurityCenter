@@ -74,6 +74,12 @@ I am continuing to work on improving performance of the iOS branch. Once I am ha
 
 ## Changelog
 
+### 1.2.0
+- Increased buffer to improve camera streaming performance in certain cases.
+- Added an automatic reload stream if a camera crashes out.
+- Fixed 'keep screen awake' being on regardless of toggle if RTSP stream was active.
+- Added an 'open in browser' dropdown to open camera settings in a browser quickly.
+
 ### 1.1.0
 - Redesigned macOS Settings with dedicated General, Quiet Hours, Cameras, Grids, and Configuration tabs.
 - Simplified camera editing with Connection, Picture & Sound, and Display pages, plus a Check Connection button.
